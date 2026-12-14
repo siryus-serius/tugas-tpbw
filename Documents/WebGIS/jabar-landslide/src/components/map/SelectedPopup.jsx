@@ -1,10 +1,9 @@
 import { Popup } from 'react-leaflet';
 import AnomalyDetail from '../popup/AnomalyDetail';
 import EventDetail from '../popup/EventDetail';
-import QuakeDetail from '../popup/QuakeDetail';
 
 /** Popup info untuk titik terpilih (klik marker atau pilih dari daftar panel). */
-export default function SelectedPopup({ selected, data, stability, risk, quakes, onClose }) {
+export default function SelectedPopup({ selected, data, stability, risk, quakes, onRoute, onClose }) {
   const { feature, type } = selected;
   const [lng, lat] = feature.geometry.coordinates;
 
@@ -27,6 +26,8 @@ export default function SelectedPopup({ selected, data, stability, risk, quakes,
             risk={risk.get(feature.id)}
             params={stability.params}
             quakes={quakes}
+            facilities={data.facilities?.events?.[feature.properties.no]}
+            onRoute={onRoute}
           />
         )}
         {type === 'anomaly' && (
@@ -37,7 +38,6 @@ export default function SelectedPopup({ selected, data, stability, risk, quakes,
             params={stability.params}
           />
         )}
-        {type === 'quake' && <QuakeDetail feature={feature} events={data.events} />}
       </div>
     </Popup>
   );

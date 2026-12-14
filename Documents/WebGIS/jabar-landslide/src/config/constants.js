@@ -22,15 +22,12 @@ export const BASEMAPS = {
 export const LAYERS = {
   heat: 'Peta panas kepadatan kejadian longsor',
   anomalies: 'Pin anomali pergeseran (otomatis)',
-  insar: 'Peta warna perubahan kecepatan (InSAR)',
   events: 'Kejadian longsor terverifikasi',
-  quakes: 'Gempa bumi (BMKG terkini + riwayat USGS)',
+  facilities: 'Fasilitas kesehatan & titik evakuasi',
   adm: 'Batas kabupaten/kota',
 };
 
-export const DEFAULT_LAYERS = { heat: true, events: true, anomalies: true, insar: true, quakes: true, s2: false, adm: true };
-
-export const ORBITS = { ascending: 'Ascending', descending: 'Descending' };
+export const DEFAULT_LAYERS = { heat: true, events: true, anomalies: true, facilities: true, s2: false, adm: true };
 
 /** Mode pewarnaan titik: kategori (tahun/tingkat anomali) atau Faktor Keamanan lereng. */
 export const COLOR_MODES = { kategori: 'Kategori', stabilitas: 'FK', kerawanan: 'Kerawanan' };
@@ -43,7 +40,15 @@ export const SEVERITY = {
 
 export const EVENT_COLOR = { current: '#7c3aed', other: '#94a3b8' };
 export const UNKNOWN_COLOR = '#64748b';
-export const QUAKE_COLOR = { BMKG: '#e11d48', USGS: '#0ea5e9' };
+/** Fasilitas tanggap darurat di sekitar kejadian (OSM). Huruf = simbol pada peta. */
+export const FACILITY_TYPES = {
+  rumah_sakit: { label: 'Rumah sakit', short: 'RS', glyph: 'H', color: '#c0262d' },
+  puskesmas: { label: 'Puskesmas', short: 'PKM', glyph: 'P', color: '#15803d' },
+  evakuasi: { label: 'Kandidat titik evakuasi', short: 'Evakuasi', glyph: 'E', color: '#1d4ed8' },
+};
+export const ROUTE_COLOR = '#1d4ed8';
+/** Server rute OSRM publik (profil mobil). Hanya untuk demo/pendidikan, ±1 permintaan/detik. */
+export const OSRM_URL = 'https://router.project-osrm.org';
 
 /** Ambang "kejadian longsor besar" (jumlah korban meninggal) untuk linimasa & penanda berdenyut. */
 export const BIG_DEATHS = 5;

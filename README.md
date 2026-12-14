@@ -3,13 +3,13 @@
 Proyek tugas TPBW: peta kejadian longsor terverifikasi Jawa Barat (2021–2026) dan **deteksi otomatis anomali pergeseran tanah** dari Sentinel-1 InSAR, dilengkapi citra Sentinel-2 dan Sentinel-1 sebelum/sesudah kejadian.
 
 ## Fitur
-- **Filter tahun**: menampilkan kejadian longsor, pin anomali, dan peta warna untuk tahun terpilih.
+- **Filter tahun**: menampilkan kejadian longsor dan pin anomali untuk tahun terpilih.
 - **Pin anomali otomatis**: muncul bila kecepatan pergeseran tahun terpilih menyimpang signifikan dari rata-rata tahun-tahun sebelumnya, khusus area lereng (≥ 8°).
-- **Peta warna Δ kecepatan (InSAR)**: merah berarti menjauhi satelit (turun/gerak lereng), biru berarti mendekati.
 - **Panel detail kejadian**: Sentinel-2 warna asli dan NDVI, serta Sentinel-1 radar VV, sebelum dan sesudah kejadian.
 - **Mosaik Sentinel-2 tahunan** (EOX cloudless 2019–2025).
 - **Faktor Keamanan (FK) lereng**: kemiringan lereng (DEM) + skenario air tanah (Kering/Lembap/Jenuh) → model lereng tak hingga → warna titik Labil/Kritis/Stabil (Bowles 1989). Parameter tanah (c', φ', γ, z) bisa diubah dan FK dihitung ulang seketika.
-- **Gempa**: BMKG terkini (live) + riwayat USGS sejak 2021; kaitan otomatis gempa ↔ longsor.
+- **Tanggap darurat & navigasi**: untuk setiap kejadian, 3 rumah sakit, 3 puskesmas, dan maksimal 3 kandidat titik evakuasi terdekat (OpenStreetMap), diurutkan menurut waktu tempuh jalan (OSRM). Tombol **Rute** menggambar jalur jalan di peta lengkap dengan petunjuk belokan berbahasa Indonesia; bisa juga dari **lokasi saya** (GPS) atau dibuka di Google Maps.
+- **Gempa (data latar)**: riwayat USGS & BMKG tidak lagi ditampilkan sebagai titik, tetapi tetap dipakai untuk indeks kerawanan dan kolom "gempa pemicu?".
 - **Prediksi kerawanan**: indeks gabungan FK, anomali InSAR, dan guncangan gempa 30 hari.
 - **Validasi data**: 16 pemeriksaan otomatis, pembaruan bulanan hanya bila lolos.
 
@@ -53,6 +53,8 @@ Tidak ada server, database, maupun secret. Semua sumber data publik **tanpa logi
 | Scene & render Sentinel-1 RTC / Sentinel-2 L2A | [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/) |
 | Mosaik Sentinel-2 cloudless | [EOX s2maps.eu](https://s2maps.eu) (CC BY-NC-SA 4.0) |
 | DEM Copernicus 90 m (kemiringan lereng titik kejadian) | [Open-Meteo Elevation API](https://open-meteo.com/) |
+| Fasilitas kesehatan & kandidat titik evakuasi | [OpenStreetMap](https://www.openstreetmap.org/) via Overpass API (ODbL), tahap `facilities` |
+| Rute jalan & waktu tempuh | [OSRM](https://project-osrm.org/) (server demo publik, profil mobil) |
 | Gempa terkini / riwayat gempa | [BMKG](https://data.bmkg.go.id/gempabumi) (wajib dicantumkan) / [USGS](https://earthquake.usgs.gov/fdsnws/event/1/) |
 
 ## Metode anomali pergeseran (ringkas)

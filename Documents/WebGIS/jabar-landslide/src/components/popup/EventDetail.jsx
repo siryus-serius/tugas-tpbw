@@ -2,6 +2,7 @@ import { compassName, movementInfo } from '../../utils/direction';
 import { dateId } from '../../utils/format';
 import { TRIGGER, possibleTriggers } from '../../utils/seismic';
 import CompareButton from './CompareButton';
+import EmergencyCard from './EmergencyCard';
 import ImpactCard from './ImpactCard';
 import PrePostImagery from './PrePostImagery';
 import RiskCard from './RiskCard';
@@ -17,7 +18,7 @@ function s2Note({ pre, post }) {
     : `Scene paling sedikit awan ±120 hari dari kejadian (awan ${c(pre)}% / ${c(post)}%).`;
 }
 
-export default function EventDetail({ feature, scenes, stability, risk, params, quakes }) {
+export default function EventDetail({ feature, scenes, stability, risk, params, quakes, facilities, onRoute }) {
   const p = feature.properties;
   const coord = feature.geometry.coordinates;
   const movement = movementInfo({ type: 'event', feature, scenes });
@@ -71,6 +72,7 @@ export default function EventDetail({ feature, scenes, stability, risk, params, 
       </dl>
 
       <ImpactCard dampak={p.dampak} deaths={p.korban_meninggal} />
+      <EmergencyCard facilities={facilities} feature={feature} onRoute={onRoute} />
       <CompareButton title={`${p.kecamatan}, ${p.tanggal}`} coord={coord} compare={compare} movement={movement} />
       <RiskCard risk={risk} />
       <StabilityCard result={stability} params={params} slopeSource="P90 ±400 m, DEM Copernicus 90 m" />

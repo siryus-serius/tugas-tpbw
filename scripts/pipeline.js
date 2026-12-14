@@ -2,7 +2,7 @@
 /**
  * Entrypoint tunggal pipeline data WebGIS Longsor Jabar.
  *
- *   node scripts/pipeline.js [events|insar|quakes|galura|validate|ingest|gee-check|all] [opsi]
+ *   node scripts/pipeline.js [events|insar|quakes|galura|facilities|validate|ingest|gee-check|all] [opsi]
  *     --monthly                        gerbang bulanan: lewati semua bila bulan (WIB) belum berganti
  *     --force                          abaikan gerbang bulanan
  *     --no-links                       validasi tanpa cek tautan sumber (offline)
@@ -17,6 +17,7 @@ import fs from 'fs';
 import path from 'path';
 import { PUBLIC_DATA } from './config.js';
 import { runEvents } from './stages/events.js';
+import { runFacilities } from './stages/facilities.js';
 import { runGalura } from './stages/galura.js';
 import { runGeeCheck } from './stages/geeCheck.js';
 import { runIngest } from './stages/ingest.js';
@@ -56,12 +57,13 @@ const STAGES = {
   insar: () => runInsar({ frames: opt('frames')?.split(','), yearFrom, yearTo, maxPairs: Number(opt('max-pairs') ?? 0) }),
   quakes: () => runQuakes(),
   galura: () => runGalura(),
+  facilities: () => runFacilities(),
   validate: () => runValidate({ checkLinks: !has('no-links') }),
   ingest: () => runIngest(),
   'refine-coords': () => runRefineCoords({ dry: has('dry') }),
   'gee-check': () => runGeeCheck(),
 };
-const ALL = ['events', 'insar', 'quakes', 'galura', 'validate']; // ingest, refine-coords & gee-check dijalankan eksplisit
+const ALL = ['events', 'insar', 'quakes', 'galura', 'validate']; // ingest, refine-coords, facilities & gee-check dijalankan eksplisit
 
 const selected = stage === 'all' ? ALL : [stage];
 if (!selected.every((s) => STAGES[s])) {

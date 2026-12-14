@@ -20,6 +20,8 @@ import useSusceptibility from '../hooks/useSusceptibility';
 import useRegionGroups from '../hooks/useRegionGroups';
 import useTimelinePlayer from '../hooks/useTimelinePlayer';
 import TimelinePlayer from '../components/map-controls/TimelinePlayer';
+import RoutePanel from '../components/map-controls/RoutePanel';
+import useRoute from '../hooks/useRoute';
 import { BIG_DEATHS } from '../config/constants';
 import { isAllYears } from '../utils/years';
 import { yearLabel } from '../utils/years';
@@ -66,7 +68,19 @@ export default function MapPage({ data, theme, onToggleTheme, initialSection = '
     [region.periodEvents, filters.year]
   );
   const { active, scrollTo } = usePageScroll(SECTION_IDS);
-  const [selected, setSelected] = useState(null); // { type: 'event' | 'anomaly' | 'quake', feature }
+  const [selected, setSelected] = useState(null); // { type: 'event' | 'anomaly', feature }
+  const nav = useRoute();
+  const [routeStep, setRouteStep] = useState(null);
+  const startRoute = (req) => {
+    setRouteStep(null);
+    setSelected(null); // tutup popup agar rute terlihat; fasilitas kejadian tetap ditandai lewat route.eventNo
+    if (!filters.layers.facilities) filters.toggleLayer('facilities');
+    nav.request(req);
+  };
+  const closeRoute = () => {
+    setRouteStep(null);
+    nav.clear();
+  };
 
   // Datang dari halaman pembuka → langsung ke bagian yang dipilih
   useEffect(() => {
@@ -163,14 +177,23 @@ export default function MapPage({ data, theme, onToggleTheme, initialSection = '
             bigEvents={bigEvents}
             selected={selected}
             onSelect={setSelected}
+            route={nav.route}
+            routeStep={routeStep}
+            onRoute={startRoute}
             theme={theme}
           />
           <MapToolbar items={toolbar} />
+          <RoutePanel
+            route={nav.route}
+            onClose={closeRoute}
+            onStep={setRouteStep}
+            onRetry={() => nav.route && startRoute({ ...nav.route, from: nav.route.fromKind === 'me' ? 'me' : nav.route.from })}
+          />
           <TimelinePlayer years={filters.years} year={filters.year} setYear={filters.setYear} player={player} bigEvents={bigEvents} />
         </section>
 
         <section id="dashboard" className="content-section">
-          <Dashboard data={data} filters={filters} ctx={ctx} risk={risk} quakes={quakes} onSelect={selectOnMap} />
+          <Dashboard data={data} filters={filters} ctx={ctx} risk={risk} onSelect={selectOnMap} />
         </section>
 
         <section id="kejadian" className="content-section">
@@ -198,7 +221,7 @@ export default function MapPage({ data, theme, onToggleTheme, initialSection = '
         <footer className="page-footer muted small">
           Data: BNPB/BPBD &amp; media (kejadian), BMKG (gempa terkini — Data Terbuka BMKG), USGS (riwayat gempa),
           COMET-LiCSAR (InSAR Sentinel-1), Microsoft Planetary Computer (Sentinel-1/2), Esri Wayback (citra resolusi
-          tinggi), Open-Meteo (DEM Copernicus), Galura Data Jabar (DPMD), OpenStreetMap (peta dasar & geocoding), geoBoundaries (batas wilayah).
+          tinggi), Open-Meteo (DEM Copernicus), Galura Data Jabar (DPMD), OpenStreetMap (peta dasar, geocoding, fasilitas kesehatan & titik evakuasi), OSRM (rute jalan), geoBoundaries (batas wilayah).
           {data.validation && ` Data bulan ${data.validation.data_month}.`}
         </footer>
       </main>

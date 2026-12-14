@@ -10,7 +10,8 @@
   "scripts": {
     "pipeline": "node scripts/pipeline.js all",
     "pipeline:events": "node scripts/pipeline.js events",
-    "pipeline:insar": "node scripts/pipeline.js insar"
+    "pipeline:insar": "node scripts/pipeline.js insar",
+    "pipeline:facilities": "node scripts/pipeline.js facilities"
   },
   "keywords": [
     "webgis",

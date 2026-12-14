@@ -2,7 +2,8 @@ import {
   AGGREGATE_MAX_ZOOM,
   EVENT_COLOR,
   HEAT_GRADIENT,
-  QUAKE_COLOR,
+  FACILITY_TYPES,
+  ROUTE_COLOR,
   SEVERITY,
   UNKNOWN_COLOR,
 } from '../../config/constants';
@@ -12,7 +13,11 @@ import { RISK_CLASSES } from '../../utils/susceptibility';
 
 const Dot = ({ color, small }) => <span className={`dot${small ? ' small' : ''}`} style={{ background: color }} />;
 const Pin = ({ color }) => <span className="anomaly-pin static" style={{ '--c': color }} />;
-const Ring = ({ color }) => <span className="ring" style={{ borderColor: color }} />;
+const Facility = ({ t }) => (
+  <span className="fac-pin static" style={{ '--c': t.color }}>
+    {t.glyph}
+  </span>
+);
 const Count = ({ c, n }) => (
   <span className="kab-count static" style={{ '--c': c.color, '--ink': c.ink }}>
     {n}
@@ -119,7 +124,7 @@ export default function MapLegend({ colorMode, layers, period, region, galura })
         </tr>
       </Group>
 
-      <Group no="IV" title="Deformasi tanah (InSAR Sentinel-1)" inactive={!layers.anomalies && !layers.insar}>
+      <Group no="IV" title="Deformasi tanah (InSAR Sentinel-1)" inactive={!layers.anomalies}>
         {Object.entries(SEVERITY).map(([s, { color, range }]) => (
           <Row key={s} symbol={<Pin color={color} />}>
             Anomali {s} <span className="muted">({range})</span>
@@ -127,19 +132,26 @@ export default function MapLegend({ colorMode, layers, period, region, galura })
         ))}
         <tr>
           <td colSpan={2}>
-            <div className="ramp" />
-            <div className="ramp-labels muted small">
-              <span>Menjauhi satelit (penurunan)</span>
-              <span>Mendekati</span>
-            </div>
-            <p className="muted small">Perubahan kecepatan LOS terhadap rata-rata tahun sebelumnya; |Δ| &lt; 15 mm/thn tidak diwarnai.</p>
+            <p className="muted small">
+              Pin = area lereng (≥ 8°) yang pergerakan tanahnya tahun ini menyimpang ≥ 15 mm/thn dari rata-rata tahun sebelumnya.
+            </p>
           </td>
         </tr>
       </Group>
 
-      <Group no="V" title="Gempa bumi" inactive={!layers.quakes}>
-        <Row symbol={<Ring color={QUAKE_COLOR.BMKG} />}>Gempa terkini (BMKG)</Row>
-        <Row symbol={<Ring color={QUAKE_COLOR.USGS} />}>Riwayat gempa (USGS); ukuran sebanding magnitudo</Row>
+      <Group no="V" title="Tanggap darurat" inactive={!layers.facilities}>
+        {Object.values(FACILITY_TYPES).map((t) => (
+          <Row key={t.glyph} symbol={<Facility t={t} />}>
+            {t.label}
+          </Row>
+        ))}
+        <Row symbol={<span className="lg-line" style={{ borderColor: ROUTE_COLOR, borderTopWidth: 4 }} />}>Rute jalan (OSRM)</Row>
+        <tr>
+          <td colSpan={2} className="muted small">
+            Tampil untuk kejadian terpilih, atau semua saat peta diperbesar. Sumber: OpenStreetMap. Titik evakuasi = kandidat
+            (titik kumpul, kantor desa, lapangan, sekolah), bukan TES resmi BPBD.
+          </td>
+        </tr>
       </Group>
 
       <Group no="VI" title="Batas administrasi" inactive={!layers.adm}>
@@ -147,7 +159,7 @@ export default function MapLegend({ colorMode, layers, period, region, galura })
       </Group>
 
       <footer className="lg-foot">
-        Sistem referensi: WGS 84 (EPSG:4326). Klasifikasi FK menurut Bowles (1989). Sumber: BNPB/BPBD, BMKG, USGS,
+        Sistem referensi: WGS 84 (EPSG:4326). Klasifikasi FK menurut Bowles (1989). Sumber: BNPB/BPBD, OpenStreetMap, OSRM,
         COMET-LiCSAR, Copernicus Sentinel{galura ? ', Galura Data Jabar (DPMD)' : ''}.
       </footer>
     </section>

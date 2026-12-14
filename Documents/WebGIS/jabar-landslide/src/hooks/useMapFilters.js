@@ -8,7 +8,6 @@ import { ALL_YEARS, isAllYears } from '../utils/years';
  */
 export default function useMapFilters({ events, anomalies, insar }) {
   const [year, setYear] = useState(null);
-  const [orbit, setOrbit] = useState('ascending');
   const [basemap, setBasemap] = useState('osm');
   const [layers, setLayers] = useState(DEFAULT_LAYERS);
   const [colorMode, setColorMode] = useState('kategori');
@@ -39,16 +38,6 @@ export default function useMapFilters({ events, anomalies, insar }) {
     [anomalies, activeYear, allYears]
   );
 
-  // Peta warna InSAR adalah selisih per tahun — tidak bisa digabung lintas tahun
-  const yearOverlays = useMemo(
-    () => (allYears ? [] : (insar?.overlays || []).filter((o) => o.year === activeYear)),
-    [insar, activeYear, allYears]
-  );
-  const orbitsAvailable = useMemo(() => [...new Set(yearOverlays.map((o) => o.orbit))], [yearOverlays]);
-  // Bila orbit pilihan tidak punya data di tahun ini, pakai yang tersedia
-  const activeOrbit = orbitsAvailable.includes(orbit) ? orbit : (orbitsAvailable[0] ?? orbit);
-  const overlays = useMemo(() => yearOverlays.filter((o) => o.orbit === activeOrbit), [yearOverlays, activeOrbit]);
-
   const toggleLayer = (key) => setLayers((l) => ({ ...l, [key]: !l[key] }));
 
   return {
@@ -58,9 +47,6 @@ export default function useMapFilters({ events, anomalies, insar }) {
     yearOptions,
     imageryYear,
     setYear,
-    orbit: activeOrbit,
-    orbitsAvailable,
-    setOrbit,
     basemap,
     setBasemap,
     layers,
@@ -74,6 +60,5 @@ export default function useMapFilters({ events, anomalies, insar }) {
     imageryMonth,
     setImageryMonth,
     yearAnomalies,
-    overlays,
   };
 }

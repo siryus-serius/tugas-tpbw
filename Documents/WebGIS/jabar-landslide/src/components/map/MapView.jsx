@@ -8,15 +8,15 @@ import BigEventPulse from './BigEventPulse';
 import EventsByZoom from './EventsByZoom';
 import FlyToSelected from './FlyToSelected';
 import HeatLayer from './HeatLayer';
-import InsarOverlayLayer from './InsarOverlayLayer';
 import MapResizeWatcher from './MapResizeWatcher';
-import QuakeLayer from './QuakeLayer';
+import FacilityLayer from './FacilityLayer';
+import RouteLayer from './RouteLayer';
 import SelectedPopup from './SelectedPopup';
 
 const ADM_STYLE = { color: '#64748b', weight: 1, fillOpacity: 0, interactive: false };
 
-export default function MapView({ data, filters, imagery, stability, risk, quakes, region, bigEvents = [], selected, onSelect, theme }) {
-  const { basemap, layers, year, years, overlays, yearAnomalies, colorMode } = filters;
+export default function MapView({ data, filters, imagery, stability, risk, quakes, region, bigEvents = [], selected, onSelect, route, routeStep, onRoute, theme }) {
+  const { basemap, layers, year, years, yearAnomalies, colorMode } = filters;
   const bm = BASEMAPS[basemap];
   const selectedId = selected?.feature.id;
   const ctx = useMemo(() => ({ year, colorMode, stability: stability.byId, risk }), [year, colorMode, stability.byId, risk]);
@@ -49,9 +49,16 @@ export default function MapView({ data, filters, imagery, stability, risk, quake
       )}
 
       {layers.adm && data.adm && <GeoJSON data={data.adm} style={ADM_STYLE} />}
-      {layers.insar && <InsarOverlayLayer overlays={overlays} />}
       {layers.heat && <HeatLayer points={heatPoints} />}
-      {layers.quakes && <QuakeLayer quakes={quakes.visible} selectedId={selectedId} onSelect={onSelect} />}
+      {layers.facilities && (
+        <FacilityLayer
+          facilities={data.facilities}
+          events={data.events}
+          focusNo={selected?.type === 'event' ? selected.feature.properties.no : route?.eventNo}
+          onRoute={onRoute}
+        />
+      )}
+      {route && <RouteLayer route={route} stepFocus={routeStep} />}
       {layers.events && (
         <EventsByZoom
           events={data.events}
@@ -73,6 +80,7 @@ export default function MapView({ data, filters, imagery, stability, risk, quake
           stability={stability}
           risk={risk}
           quakes={quakes.all}
+          onRoute={onRoute}
           onClose={(id) => onSelect((s) => (s?.feature.id === id ? null : s))}
         />
       )}
