@@ -39,6 +39,8 @@ export default function CompareViewer({ title, coord, scenes, period, initialSou
   const [source, setSource] = useState(initialSource ?? WAYBACK);
   const [mode, setMode] = useState('swipe');
   const [split, setSplit] = useState(50);
+  const [enhance, setEnhance] = useState(false);
+  const [enhanceStrength, setEnhanceStrength] = useState(50);
   const [showLoss, setShowLoss] = useState(false);
   const [wayback, setWayback] = useState(null);
   const [loss, setLoss] = useState({ status: 'idle' });
@@ -105,7 +107,20 @@ export default function CompareViewer({ title, coord, scenes, period, initialSou
     </>
   );
 
-  const mapProps = { center: [lat, lng], zoom: 15, minZoom: 11, maxZoom: 19, className: 'compare-map', attributionControl: true };
+  const intensity = enhanceStrength / 100;
+  const mapProps = {
+    center: [lat, lng],
+    zoom: 15,
+    minZoom: 11,
+    maxZoom: 19,
+    className: `compare-map${enhance ? ' is-enhanced' : ''}`,
+    style: {
+      '--image-contrast': String(1 + intensity * 0.35),
+      '--image-saturation': String(1 + intensity * 0.25),
+      '--image-brightness': String(1 + intensity * 0.05),
+    },
+    attributionControl: true,
+  };
   const tile = (l, pane) =>
     l && (
       <TileLayer
@@ -114,6 +129,9 @@ export default function CompareViewer({ title, coord, scenes, period, initialSou
         pane={pane}
         maxNativeZoom={l.maxNative}
         maxZoom={19}
+        updateWhenIdle
+        updateWhenZooming={false}
+        keepBuffer={1}
         attribution={source === WAYBACK ? 'Esri World Imagery Wayback' : 'Copernicus Sentinel data, Microsoft Planetary Computer'}
       />
     );
@@ -158,6 +176,23 @@ export default function CompareViewer({ title, coord, scenes, period, initialSou
               Berdampingan
             </button>
           </div>
+          <Checkbox checked={enhance} onChange={(e) => setEnhance(e.target.checked)}>
+            Enhance citra
+          </Checkbox>
+          {enhance && (
+            <label className="image-enhance-slider">
+              <span>Intensitas {enhanceStrength}%</span>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                step="5"
+                value={enhanceStrength}
+                onChange={(e) => setEnhanceStrength(Number(e.target.value))}
+                aria-label="Intensitas enhance citra"
+              />
+            </label>
+          )}
           {s2pre && s2post && (
             <Checkbox checked={showLoss} onChange={toggleLoss}>
               Sorot kehilangan vegetasi
@@ -211,6 +246,12 @@ export default function CompareViewer({ title, coord, scenes, period, initialSou
         )}
 
         <footer className="modal-foot small">
+          {enhance && (
+            <p className="muted">
+              Enhance hanya mengubah kontras, saturasi, dan kecerahan tampilan; tidak menambah detail/resolusi dan dapat
+              menguatkan noise. Matikan untuk kembali ke citra asli.
+            </p>
+          )}
           {source === WAYBACK ? (
             <p className="muted">
               Esri Wayback: citra resolusi tinggi (umumnya ±0,3–0,6 m). Tanggal adalah tanggal <b>rilis</b> mosaik, bukan tanggal
@@ -220,7 +261,10 @@ export default function CompareViewer({ title, coord, scenes, period, initialSou
               {wayback && !wayback.error && !wayback.post && ' Belum ada rilis setelah tanggal kejadian.'}
             </p>
           ) : (
-            <p className="muted">{preset?.note}</p>
+            <p className="muted">
+              {preset?.note}
+              {preset?.sensor === 's1' && ' Radar Sentinel-1 tidak terhalang awan, tetapi bukan foto warna tampak seperti Sentinel-2.'}
+            </p>
           )}
           {showLoss && (
             <p>

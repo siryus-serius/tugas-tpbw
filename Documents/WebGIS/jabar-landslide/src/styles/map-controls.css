@@ -314,6 +314,123 @@
   font-size: 12.5px;
 }
 
+.weather-card th {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.weather-card th.num,
+.weather-card td.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.weather-scene-wrap {
+  margin-bottom: 8px;
+}
+
+.weather-scene-wrap h4 {
+  margin: 0 0 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.weather-scene {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 11.5px;
+}
+
+.weather-scene img,
+.weather-scene-empty {
+  display: grid;
+  width: 92px;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--panel);
+  object-fit: cover;
+  text-align: center;
+}
+
+.weather-scene-empty {
+  padding: 4px;
+  border: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.weather-scene-image {
+  position: relative;
+  display: block;
+  width: 92px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background: var(--panel);
+  cursor: zoom-in;
+}
+
+.weather-scene-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.weather-scene-image img {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.weather-scene-image.is-loaded img {
+  opacity: 1;
+}
+
+.weather-scene-image:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.weather-scene-image img {
+  transition: transform 180ms ease;
+}
+
+.weather-scene-image:hover img {
+  transform: scale(1.04);
+}
+
+.weather-scene figcaption strong,
+.weather-scene figcaption span {
+  display: block;
+}
+
+.weather-scene figcaption strong {
+  margin-bottom: 2px;
+}
+
+.weather-note,
+.weather-source {
+  margin: 8px 0 0;
+  line-height: 1.4;
+}
+
 .impact td {
   padding: 2px 0;
 }

@@ -6,6 +6,7 @@ Proyek tugas TPBW: peta kejadian longsor terverifikasi Jawa Barat (2021–2026) 
 - **Filter tahun**: menampilkan kejadian longsor dan pin anomali untuk tahun terpilih.
 - **Pin anomali otomatis**: muncul bila kecepatan pergeseran tahun terpilih menyimpang signifikan dari rata-rata tahun-tahun sebelumnya, khusus area lereng (≥ 8°).
 - **Panel detail kejadian**: Sentinel-2 warna asli dan NDVI, serta Sentinel-1 radar VV, sebelum dan sesudah kejadian.
+- **Konteks cuaca kejadian**: thumbnail Sentinel-2 True Color 10 m berukuran ringan (192 px) dari scene dengan awan lokal paling sedikit, ditambah akumulasi hujan dan rata-rata tutupan awan ERA5 untuk 1, 3, dan 7 hari penuh sebelum kejadian. Jika salah satu scene Sentinel-2 pada pasangan pembanding tertutup awan lokal >40%, pembanding dibuka dengan radar Sentinel-1 bila tersedia.
 - **Mosaik Sentinel-2 tahunan** (EOX cloudless 2019–2025).
 - **Faktor Keamanan (FK) lereng**: kemiringan lereng (DEM) + skenario air tanah (Kering/Lembap/Jenuh) → model lereng tak hingga → warna titik Labil/Kritis/Stabil (Bowles 1989). Parameter tanah (c', φ', γ, z) bisa diubah dan FK dihitung ulang seketika.
 - **Tanggap darurat & navigasi**: untuk setiap kejadian, 3 rumah sakit, 3 puskesmas, dan maksimal 3 kandidat titik evakuasi terdekat (OpenStreetMap), diurutkan menurut waktu tempuh jalan (OSRM). Tombol **Rute** menggambar jalur jalan di peta lengkap dengan petunjuk belokan berbahasa Indonesia; bisa juga dari **lokasi saya** (GPS) atau dibuka di Google Maps.
@@ -21,6 +22,7 @@ scripts/
   pipeline.js                    entrypoint: node scripts/pipeline.js [events|insar|all]
   config.js                      path, frame LiCSAR, seluruh parameter metode
   stages/events.js               scene S1/S2 + kemiringan lereng per kejadian → sentinel_events.json
+  stages/weather.js              hujan & tutupan awan ERA5 sebelum kejadian → weather_events.json
   stages/insar.js                anomali pergeseran tanah → insar/{anomalies.geojson, summary.json, *.png}
   lib/                           http, stac, licsar, raster, png, geo, terrain (modul murni & I/O terpisah)
 Documents/WebGIS/jabar-landslide/src/
@@ -55,7 +57,10 @@ Tidak ada server, database, maupun secret. Semua sumber data publik **tanpa logi
 | DEM Copernicus 90 m (kemiringan lereng titik kejadian) | [Open-Meteo Elevation API](https://open-meteo.com/) |
 | Fasilitas kesehatan & kandidat titik evakuasi | [OpenStreetMap](https://www.openstreetmap.org/) via Overpass API (ODbL), tahap `facilities` |
 | Rute jalan & waktu tempuh | [OSRM](https://project-osrm.org/) (server demo publik, profil mobil) |
+| Hujan & tutupan awan historis | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api), model ERA5 |
 | Gempa terkini / riwayat gempa | [BMKG](https://data.bmkg.go.id/gempabumi) (wajib dicantumkan) / [USGS](https://earthquake.usgs.gov/fdsnws/event/1/) |
+
+`himawaripy` adalah aplikasi wallpaper Himawari near-real-time yang sudah diarsipkan, bukan API hujan atau arsip citra untuk tanggal lampau. Karena itu pencocokan historis memakai reanalisis ERA5 untuk awan dan hujan; angka sekitar 25 km adalah konteks regional, bukan observasi titik maupun bukti penyebab longsor.
 
 ## Metode anomali pergeseran (ringkas)
 1. Tiga frame LiCSAR mencakup Jabar: `098A_09673_121312` (asc), `047D_09652_111009` dan `149D_09700_081210` (desc).

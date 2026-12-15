@@ -42,6 +42,7 @@ export async function runValidate({ log = console.log, checkLinks = true } = {})
   const adm = readJson(PATHS.adm);
   const events = readJson(PATHS.events).features;
   const scenes = readJson(PATHS.eventsOut, { events: {} }).events;
+  const weather = readJson(PATHS.weatherOut, { events: {} }).events;
   const summary = readJson(path.join(PATHS.insarOut, 'summary.json'));
   const anomalies = readJson(path.join(PATHS.insarOut, 'anomalies.geojson'), { features: [] }).features;
   const checks = [];
@@ -130,6 +131,21 @@ export async function runValidate({ log = console.log, checkLinks = true } = {})
   checks.push(check('sc-s2', 'Citra Sentinel', `Sentinel-2 sebelum & sesudah, awan di lokasi ≤ ${EVENTS.maxCloud}%`, sceneIssues, { failLevel: 'warn' }));
   checks.push(check('sc-s1', 'Citra Sentinel', 'Pasangan Sentinel-1 orbit sama mengapit tanggal kejadian', s1Issues, { failLevel: 'warn' }));
   checks.push(check('sc-terrain', 'Citra Sentinel', 'Kemiringan & arah lereng tersedia', terrainIssues, { failLevel: 'warn' }));
+
+  // ---------- Cuaca historis ----------
+  const weatherIssues = P.filter((p) => p.coord).flatMap((p) => {
+    const w = weather[p.no];
+    if (!w) return [`${label(p)}: belum ada rekaman cuaca`];
+    if (w.error) return [`${label(p)}: ${w.error}`];
+    const missing = ['1d', '3d', '7d'].filter((window) => w.windows?.[window]?.rain_mm == null || w.windows?.[window]?.cloud_cover_mean == null);
+    return missing.length ? [`${label(p)}: data tidak lengkap (${missing.join(', ')})`] : [];
+  });
+  checks.push(
+    check('wx-history', 'Cuaca historis', 'Curah hujan & tutupan awan sebelum kejadian tersedia', weatherIssues, {
+      failLevel: 'warn',
+      okDetail: `Data lengkap untuk ${P.filter((p) => p.coord).length} kejadian`,
+    })
+  );
 
   // ---------- Rekap Galura (DPMD) ----------
   const galura = readJson(GALURA.out, null);

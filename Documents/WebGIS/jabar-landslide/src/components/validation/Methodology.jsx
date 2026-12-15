@@ -35,6 +35,14 @@ const DATA_ROWS = [
     batas: 'Resolusi 10 m; lokasi yang terus berawan bisa memakai scene jauh dari tanggal kejadian.',
   },
   {
+    data: 'Hujan & tutupan awan sebelum kejadian',
+    sumber: 'Open-Meteo Historical Weather API (ERA5)',
+    cara: 'Akumulasi hujan dan rata-rata tutupan awan untuk 1, 3, dan 7 hari penuh sebelum tanggal kejadian; tanggal kejadian dikecualikan karena jam longsor tidak diketahui.',
+    lokasi: 'Grid reanalisis terdekat dengan koordinat kejadian.',
+    pembaruan: 'Otomatis mingguan melalui tahap pipeline "weather".',
+    batas: 'ERA5 sekitar 25 km; estimasi regional, bukan pengukur hujan di lokasi atau bukti sebab-akibat. Himawari dari himawaripy hanya near-real-time dan tidak menyediakan arsip historis untuk pencocokan ini.',
+  },
+  {
     data: 'Anomali pergeseran tanah (InSAR)',
     sumber: 'COMET-LiCSAR (interferogram Sentinel-1)',
     cara: 'Tahap "insar": kecepatan LOS per tahun dibanding rata-rata tahun sebelumnya; pin bila |Δv| ≥ 15 mm/thn, z ≥ 2,5, dan lereng ≥ 8°.',

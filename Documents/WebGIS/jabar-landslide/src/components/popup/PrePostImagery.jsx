@@ -3,16 +3,38 @@ import { PRESET_BY_KEY, cropUrl, sceneDate } from '../../utils/sentinelImagery';
 import CompareViewer from '../compare/CompareViewer';
 
 function SceneThumb({ src, label, sub, onOpen, children }) {
-  const [failed, setFailed] = useState(false);
+  const [imageState, setImageState] = useState({ src: null, status: 'loading' });
+  const loaded = imageState.src === src && imageState.status === 'loaded';
+  const failed = imageState.src === src && imageState.status === 'failed';
+
   return (
     <figure className="thumb">
       {src && !failed ? (
-        <button className="thumb-btn" onClick={onOpen} title="Klik untuk memperbesar & membandingkan">
-          <img src={src} alt={label} loading="lazy" onError={() => setFailed(true)} />
+        <button
+          className={`thumb-btn${loaded ? ' is-loaded' : ''}`}
+          onClick={onOpen}
+          title="Klik untuk memperbesar & membandingkan"
+          aria-busy={!loaded}
+        >
+          {!loaded && <span className="thumb-loading" role="status">Memuat…</span>}
+          <img
+            src={src}
+            alt={label}
+            loading="lazy"
+            decoding="async"
+            onLoad={() => setImageState({ src, status: 'loaded' })}
+            onError={() => setImageState({ src, status: 'failed' })}
+          />
           {children}
         </button>
       ) : (
-        <div className="thumb-empty">{src ? 'gagal dimuat' : 'tidak ada scene'}</div>
+        src ? (
+          <button type="button" className="thumb-empty" onClick={() => setImageState({ src, status: 'loading' })}>
+            Gagal dimuat · coba lagi
+          </button>
+        ) : (
+          <div className="thumb-empty">tidak ada scene</div>
+        )
       )}
       <figcaption>
         {label}

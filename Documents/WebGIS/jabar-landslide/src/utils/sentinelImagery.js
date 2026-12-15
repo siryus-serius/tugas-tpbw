@@ -123,7 +123,7 @@ export const PRESET_BY_KEY = Object.fromEntries(PRESETS.map((p) => [p.key, p]));
 export const presetsFor = (sensor) => PRESETS.filter((p) => p.sensor === sensor);
 
 /** Crop PNG satu scene di sekitar titik. */
-export function cropUrl(presetKey, itemId, [lng, lat], delta = 0.015, size = 320) {
+export function cropUrl(presetKey, itemId, [lng, lat], delta = 0.015, size = 192) {
   const p = PRESET_BY_KEY[presetKey];
   if (!itemId || !p) return null;
   return `${PC_DATA}/item/bbox/${bboxStr(lng, lat, delta)}/${size}x${size}.png?collection=${p.collection}&item=${encodeURIComponent(itemId)}&${p.params}`;

@@ -93,6 +93,19 @@ select {
   flex: 1 1 240px;
 }
 
+.image-enhance-slider {
+  display: grid;
+  grid-template-columns: auto minmax(100px, 150px);
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.image-enhance-slider input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
 .swipe-line {
   position: absolute;
   top: 0;
@@ -174,6 +187,11 @@ select {
 .compare-map {
   width: 100%;
   height: 100%;
+}
+
+.compare-map.is-enhanced .leaflet-pane img.leaflet-tile {
+  filter: contrast(var(--image-contrast)) saturate(var(--image-saturation)) brightness(var(--image-brightness));
+  transition: filter 180ms ease;
 }
 
 .compare-stage .swipe-line {

@@ -2,7 +2,7 @@
 /**
  * Entrypoint tunggal pipeline data WebGIS Longsor Jabar.
  *
- *   node scripts/pipeline.js [events|insar|quakes|galura|facilities|validate|ingest|gee-check|all] [opsi]
+ *   node scripts/pipeline.js [events|insar|quakes|galura|facilities|weather|validate|ingest|gee-check|all] [opsi]
  *     --monthly                        gerbang bulanan: lewati semua bila bulan (WIB) belum berganti
  *     --force                          abaikan gerbang bulanan
  *     --no-links                       validasi tanpa cek tautan sumber (offline)
@@ -10,7 +10,7 @@
  *     --years 2023-2025                rentang tahun (tahap insar)
  *     --max-pairs 6                    batasi interferogram per tahun (uji cepat)
  *
- * "all" = events → insar → quakes → galura → validate. Validasi gagal → exit 1 → workflow tidak commit.
+ * "all" = events → insar → quakes → galura → weather → validate. Validasi gagal → exit 1 → workflow tidak commit.
  * Gempa terkini BMKG diambil langsung oleh browser; riwayat gempa USGS diproses di tahap quakes.
  */
 import fs from 'fs';
@@ -24,6 +24,7 @@ import { runIngest } from './stages/ingest.js';
 import { runInsar } from './stages/insar.js';
 import { runQuakes } from './stages/quakes.js';
 import { runRefineCoords } from './stages/refineCoords.js';
+import { runWeather } from './stages/weather.js';
 import { currentMonth, runValidate } from './stages/validate.js';
 
 const args = process.argv.slice(2);
@@ -61,9 +62,10 @@ const STAGES = {
   validate: () => runValidate({ checkLinks: !has('no-links') }),
   ingest: () => runIngest(),
   'refine-coords': () => runRefineCoords({ dry: has('dry') }),
+  weather: () => runWeather(),
   'gee-check': () => runGeeCheck(),
 };
-const ALL = ['events', 'insar', 'quakes', 'galura', 'validate']; // ingest, refine-coords, facilities & gee-check dijalankan eksplisit
+const ALL = ['events', 'insar', 'quakes', 'galura', 'weather', 'validate']; // ingest, refine-coords, facilities & gee-check dijalankan eksplisit
 
 const selected = stage === 'all' ? ALL : [stage];
 if (!selected.every((s) => STAGES[s])) {

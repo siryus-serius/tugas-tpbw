@@ -11,6 +11,7 @@ export const PATHS = {
   adm: path.join(PUBLIC_DATA, 'jabar-adm.json'),
   events: path.join(PUBLIC_DATA, 'longsor_jabar_2021_2026.geojson'),
   eventsOut: path.join(PUBLIC_DATA, 'sentinel_events.json'),
+  weatherOut: path.join(PUBLIC_DATA, 'weather_events.json'),
   insarOut: path.join(PUBLIC_DATA, 'insar'),
   insarCache: path.join(ROOT, 'data', 'insar', 'cache'),
 };

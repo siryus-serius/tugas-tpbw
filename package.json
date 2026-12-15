@@ -11,7 +11,9 @@
     "pipeline": "node scripts/pipeline.js all",
     "pipeline:events": "node scripts/pipeline.js events",
     "pipeline:insar": "node scripts/pipeline.js insar",
-    "pipeline:facilities": "node scripts/pipeline.js facilities"
+    "pipeline:facilities": "node scripts/pipeline.js facilities",
+    "pipeline:weather": "node scripts/pipeline.js weather",
+    "test:weather": "node --test scripts/stages/weather.test.js"
   },
   "keywords": [
     "webgis",

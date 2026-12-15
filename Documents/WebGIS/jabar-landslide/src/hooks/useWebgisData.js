@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { loadJson } from '../services/dataApi';
 
-const EMPTY = { adm: null, galura: null, events: [], allEvents: [], sentinel: {}, insar: null, anomalies: [], quakes: [], validation: null, facilities: null };
+const EMPTY = { adm: null, galura: null, events: [], allEvents: [], sentinel: {}, weather: {}, insar: null, anomalies: [], quakes: [], validation: null, facilities: null };
 
 /**
  * Memuat seluruh data statis sekali. Setiap fitur diberi `id` stabil (dipakai sebagai kunci
@@ -20,22 +20,24 @@ export default function useWebgisData() {
       loadJson('jabar-adm.json'),
       loadJson('longsor_jabar_2021_2026.geojson'),
       loadJson('sentinel_events.json'),
+      loadJson('weather_events.json'),
       loadJson('insar/summary.json'),
       loadJson('insar/anomalies.geojson'),
       loadJson('gempa_usgs.geojson'),
       loadJson('validation.json'),
       loadJson('galura_longsor.json'),
       loadJson('fasilitas_evakuasi.json'),
-    ]).then(([adm, ev, sentinel, summary, anomalies, quakes, validation, galura, facilities]) => {
+    ]).then(([adm, ev, sentinel, weather, summary, anomalies, quakes, validation, galura, facilities]) => {
       if (!alive) return;
       const val = (r, fallback) => (r.status === 'fulfilled' ? r.value : fallback);
-      const required = [adm, ev].filter((r) => r.status === 'rejected');
+      const required = [adm, ev, weather].filter((r) => r.status === 'rejected');
       const allEvents = val(ev, { features: [] }).features.map((f) => ({ ...f, id: `ev-${f.properties.no}` }));
       setData({
         adm: val(adm, null),
         allEvents,
         events: allEvents.filter((f) => f.geometry?.coordinates),
         sentinel: val(sentinel, { events: {} }).events,
+        weather: val(weather, { events: {} }).events,
         insar: val(summary, null),
         anomalies: val(anomalies, { features: [] }).features.map((f, i) => ({
           ...f,

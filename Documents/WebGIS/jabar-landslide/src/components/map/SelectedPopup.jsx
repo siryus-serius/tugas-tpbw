@@ -22,6 +22,7 @@ export default function SelectedPopup({ selected, data, stability, risk, quakes,
           <EventDetail
             feature={feature}
             scenes={data.sentinel[feature.properties.no]}
+            weather={data.weather[feature.properties.no]}
             stability={stability.byId.get(feature.id)}
             risk={risk.get(feature.id)}
             params={stability.params}

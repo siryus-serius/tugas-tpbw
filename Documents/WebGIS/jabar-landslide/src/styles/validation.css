@@ -140,6 +140,32 @@
   color: var(--muted);
 }
 
+.thumb-btn img {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.thumb-btn.is-loaded img {
+  opacity: 1;
+}
+
+.thumb-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.thumb-empty {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
 .thumb figcaption {
   font-size: 12px;
   margin-top: 3px;

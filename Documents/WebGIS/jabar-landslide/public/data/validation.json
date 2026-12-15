@@ -1,14 +1,14 @@
 {
- "generated_at": "2026-12-02T16:06:13.424Z",
+ "generated_at": "2026-12-15T05:09:25.229Z",
  "data_month": "2026-12",
  "totals": {
-  "events": 42,
+  "events": 43,
   "anomalies": 64,
   "quakes": 261
  },
  "summary": {
-  "pass": 13,
-  "warn": 4,
+  "pass": 14,
+  "warn": 3,
   "fail": 0,
   "info": 1
  },
@@ -41,11 +41,9 @@
    "id": "ev-nocoord",
    "group": "Kejadian longsor",
    "title": "Kejadian memiliki koordinat",
-   "status": "warn",
-   "detail": "1 temuan",
-   "items": [
-    "#42 Bojonggenteng (2025-07-09): hanya tingkat kabupaten/kota"
-   ]
+   "status": "pass",
+   "detail": "Semua lolos",
+   "items": []
   },
   {
    "id": "ev-kab",
@@ -95,27 +93,14 @@
    ]
   },
   {
-   "id": "ev-links",
-   "group": "Kejadian longsor",
-   "title": "Tautan sumber dapat diakses",
-   "status": "warn",
-   "detail": "6 temuan",
-   "items": [
-    "#1 Cimanggung (2021-01-09): error https://news.detik.com/berita-jawa-barat/d-5339465/longsor-sumedang-40-korban-tewas-ratusan-rumah-akan-direlokasi",
-    "#15 Parongpong (2021-05-08): error https://news.detik.com/berita-jawa-barat/d-5563593/longsor-di-bandung-barat-seorang-pria-tewas-tertimbun",
-    "#4 Cihaurbeuti (2022-09-11): error https://www.detik.com/jabar/berita/d-6286186/detik-detik-kakak-beradik-di-ciamis-tewas-tertimbun-longsor",
-    "#6 Karangnunggal (2023-06-09): error https://20.detik.com/detikupdate/20230609-230609095/penampakan-longsor-yang-tewaskan-pasutri-di-tasikmalaya",
-    "#39 Dukupuntang (2025-05-30): 403 https://nasional.kontan.co.id/news/bnpb-sebut-longsor-tambang-gunung-kuda-cirebon-tewaskan-10-orang",
-    "#12 Rongga (2025-10-26): 403 https://koran-jakarta.com/2025-10-27/cuaca-ekstrem-tanah-longsor-timpa-pesantren-at-thohiriyah-di-bandung-1-orang-meninggal"
-   ]
-  },
-  {
    "id": "sc-s2",
    "group": "Citra Sentinel",
    "title": "Sentinel-2 sebelum & sesudah, awan di lokasi ≤ 40%",
-   "status": "pass",
-   "detail": "Semua lolos",
-   "items": []
+   "status": "warn",
+   "detail": "1 temuan",
+   "items": [
+    "#43 Cipaku (2026-12-09): awan S2 post di lokasi 67.2%"
+   ]
   },
   {
    "id": "sc-s1",
@@ -131,6 +116,14 @@
    "title": "Kemiringan & arah lereng tersedia",
    "status": "pass",
    "detail": "Semua lolos",
+   "items": []
+  },
+  {
+   "id": "wx-history",
+   "group": "Cuaca historis",
+   "title": "Curah hujan & tutupan awan sebelum kejadian tersedia",
+   "status": "pass",
+   "detail": "Data lengkap untuk 43 kejadian",
    "items": []
   },
   {
