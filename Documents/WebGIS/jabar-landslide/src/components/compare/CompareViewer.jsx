@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ImageOverlay, MapContainer, Pane, TileLayer } from 'react-leaflet';
+import { CircleMarker, ImageOverlay, MapContainer, Pane, TileLayer, Tooltip } from 'react-leaflet';
 import { computeVegetationLoss } from '../../services/changeApi';
 import { waybackPair } from '../../services/waybackApi';
 import { PRESET_BY_KEY, itemTileUrl, presetsFor, rawTifUrl, sceneDate } from '../../utils/sentinelImagery';
@@ -85,6 +85,18 @@ export default function CompareViewer({ title, coord, scenes, period, initialSou
 
   const overlays = (
     <>
+      <Pane name="estimated-displacement" style={{ zIndex: 470 }}>
+        <CircleMarker
+          center={[lat, lng]}
+          radius={8}
+          pathOptions={{ color: '#fff', weight: 2, fillColor: '#e34d3d', fillOpacity: 1 }}
+          interactive={false}
+        >
+          <Tooltip permanent direction="top" offset={[0, -6]}>
+            Titik perkiraan pergeseran
+          </Tooltip>
+        </CircleMarker>
+      </Pane>
       {showLoss && loss.status === 'ready' && (
         <Pane name="loss" style={{ zIndex: 460 }}>
           <ImageOverlay url={loss.data.dataUrl} bounds={loss.data.bounds} className="pixelated" />
@@ -115,6 +127,10 @@ export default function CompareViewer({ title, coord, scenes, period, initialSou
             <p className="muted small">
               Sebelum: {layers.pre?.label ?? 'tidak ada'} · Sesudah: {layers.post?.label ?? 'tidak ada'} · geser &amp; scroll
               untuk zoom
+            </p>
+            <p className="muted small">
+              Titik perkiraan (lat, lon): {lat.toFixed(5)}°, {lng.toFixed(5)}°. Ini lokasi acuan, bukan batas pasti area
+              pergeseran; ketelitian bergantung pada sumber data.
             </p>
           </div>
           <button className="close" onClick={onClose} aria-label="Tutup">

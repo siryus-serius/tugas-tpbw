@@ -18,8 +18,7 @@ import useSentinelMosaic from '../hooks/useSentinelMosaic';
 import useSlopeStability from '../hooks/useSlopeStability';
 import useSusceptibility from '../hooks/useSusceptibility';
 import useRegionGroups from '../hooks/useRegionGroups';
-import useTimelinePlayer from '../hooks/useTimelinePlayer';
-import TimelinePlayer from '../components/map-controls/TimelinePlayer';
+import BigEventCallout from '../components/map-controls/BigEventCallout';
 import RoutePanel from '../components/map-controls/RoutePanel';
 import useRoute from '../hooks/useRoute';
 import { BIG_DEATHS } from '../config/constants';
@@ -56,7 +55,6 @@ export default function MapPage({ data, theme, onToggleTheme, initialSection = '
     month: filters.imageryMonth,
   });
   const region = useRegionGroups(data, filters);
-  const player = useTimelinePlayer(filters.years, filters.year, filters.setYear);
   // Kejadian besar pada tahun terpilih (bukan mode semua tahun), terbesar dulu
   const bigEvents = useMemo(
     () =>
@@ -189,7 +187,7 @@ export default function MapPage({ data, theme, onToggleTheme, initialSection = '
             onStep={setRouteStep}
             onRetry={() => nav.route && startRoute({ ...nav.route, from: nav.route.fromKind === 'me' ? 'me' : nav.route.from })}
           />
-          <TimelinePlayer years={filters.years} year={filters.year} setYear={filters.setYear} player={player} bigEvents={bigEvents} />
+          <BigEventCallout year={filters.year} bigEvents={bigEvents} />
         </section>
 
         <section id="dashboard" className="content-section">
